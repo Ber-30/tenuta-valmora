@@ -106,6 +106,7 @@ function handleCheckoutSubmit(e) {
 
     const orderPayload = {
       orderId: orderId,
+      analyticsEligible: window.ValmoraConsent?.allowsAnalytics() === true,
       stripePaymentId: stripePaymentId,
       stripeAccount: STRIPE_ACCOUNT_ID,
       date: new Date().toISOString(),
