@@ -78,7 +78,8 @@
         { label: 'Spedizioni', href: 'informazioni.html#spedizioni' },
         { label: 'Diritto di recesso', href: 'informazioni.html#recesso' },
         { label: 'Privacy', href: 'informazioni.html#privacy' },
-        { label: 'Cookie', href: 'informazioni.html#cookie' }
+        { label: 'Cookie', href: 'informazioni.html#cookie' },
+        { label: 'Preferenze cookie', href: 'informazioni.html#cookie', cookiePreferences: true }
       ],
       copyright: '&copy; 2026 Tenuta Valmora &middot; Società Agricola &middot; Teolo (PD)'
     }
@@ -95,7 +96,8 @@
   }
 
   function link(item, className) {
-    return '<a href="' + escapeAttr(item.href) + '"' + (className ? ' class="' + className + '"' : '') + '>' + item.label + '</a>';
+    return '<a href="' + escapeAttr(item.href) + '"' + (className ? ' class="' + className + '"' : '') +
+      (item.cookiePreferences ? ' data-cookie-preferences' : '') + '>' + item.label + '</a>';
   }
 
   // Chiave di pagina di un link interno ("chi-siamo.html#missione" -> "chi-siamo").
