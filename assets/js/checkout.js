@@ -93,13 +93,33 @@ function handleCheckoutSubmit(e) {
   const lastName = document.getElementById('checkout-last-name').value;
   const customerEmail = document.getElementById('checkout-email').value;
   const customerName = `${firstName} ${lastName}`;
-  const description = `Ordine Tenuta Valmora: ${cart.map(i => `${i.quantity}x ${i.name}`).join(', ')}`;
+  // Il server riceve solo ID e quantità: i prezzi li ricalcola lui.
+  // (verifica che gli elementi del carrello abbiano i campi "id" e "quantity")
+  const items = cart.map(i => ({ id: i.id, qty: i.quantity }));
 
   let isFinalized = false;
 
-  function finalizeOrder(stripePaymentId) {
+  function failOrder(message) {
     if (isFinalized) return;
     isFinalized = true;
+    if (statusText) {
+      statusText.innerHTML = `Pagamento non riuscito<br><small style="font-size:0.8rem; font-weight:normal; color:#C0392B;">${message}</small>`;
+    }
+    setTimeout(() => { if (overlay) overlay.classList.remove('active'); }, 2500);
+  }
+
+  function finalizeOrder(stripePaymentId, serverTotals) {
+    if (isFinalized) return;
+    isFinalized = true;
+
+    // I totali mostrati nella conferma sono quelli calcolati dal server
+    const confirmedTotals = {
+      ...totals,
+      subtotal: serverTotals.subtotal,
+      shipping: serverTotals.shipping,
+      total: serverTotals.amount,
+      isFreeShipping: serverTotals.shipping === 0
+    };
 
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const orderId = `TV-2026-${randomSuffix}`;
@@ -127,7 +147,7 @@ function handleCheckoutSubmit(e) {
         status: 'Succeeded (Test Mode)'
       },
       items: cart,
-      totals: totals
+      totals: confirmedTotals
     };
 
     sessionStorage.setItem('valmora_confirmed_order', JSON.stringify(orderPayload));
@@ -140,21 +160,19 @@ function handleCheckoutSubmit(e) {
     }, 600);
   }
 
-  // Timeout di emergenza: massimo 6 secondi di attesa
+  // Timeout: il server su Vercel può impiegare qualche secondo al primo avvio
   const controller = new AbortController();
   const timeoutId = setTimeout(() => {
     controller.abort();
-    console.warn('Timeout raggiunto, finalizzazione locale');
-    finalizeOrder(`pi_test_${Math.random().toString(36).substring(2, 14)}`);
-  }, 6000);
+    failOrder('Il server non ha risposto in tempo. Riprova.');
+  }, 15000);
 
-  // Chiamata backend per registrare la transazione su Stripe reale
+  // Chiamata backend: crea il pagamento di test su Stripe con importo calcolato dal server
   fetch('/api/create-payment-intent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      amount: totals.total,
-      description: description,
+      items: items,
       customerEmail: customerEmail,
       customerName: customerName
     }),
@@ -163,17 +181,17 @@ function handleCheckoutSubmit(e) {
   .then(res => res.json())
   .then(data => {
     clearTimeout(timeoutId);
-    if (data.success && data.paymentIntentId) {
-      finalizeOrder(data.paymentIntentId);
+    if (data.success && data.paymentIntentId && data.status === 'succeeded') {
+      finalizeOrder(data.paymentIntentId, data);
     } else {
-      console.warn('Risposta non standard da Stripe API:', data);
-      finalizeOrder(`pi_test_${Math.random().toString(36).substring(2, 14)}`);
+      console.warn('Pagamento non riuscito:', data);
+      failOrder(typeof data.error === 'string' ? data.error : 'Pagamento non riuscito. Riprova.');
     }
   })
   .catch(err => {
     clearTimeout(timeoutId);
-    console.warn('Errore o timeout backend, fallback sicuro:', err);
-    finalizeOrder(`pi_test_${Math.random().toString(36).substring(2, 14)}`);
+    console.warn('Errore di connessione al backend:', err);
+    failOrder('Errore di connessione. Riprova.');
   });
 }
 
