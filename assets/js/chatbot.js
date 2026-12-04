@@ -28,7 +28,7 @@
         <button type="button" class="chatbot-header-close" id="chatbot-close-btn" aria-label="Chiudi la chat">×</button>
       </header>
       <div class="chatbot-messages" id="chatbot-messages" role="log" aria-label="Conversazione" aria-live="polite" aria-relevant="additions">
-        <div class="chat-bubble bot"><p>Ciao! Ti aiuto a scegliere un vino, organizzare una visita o trovare informazioni su ordini e spedizioni.</p></div>
+        <div class="chat-bubble bot"><p>Ciao! Chiedimi di vini, vitigni e abbinamenti, oppure di visite, ordini e spedizioni di Tenuta Valmora.</p></div>
       </div>
       <p class="chatbot-progress" role="status" hidden>Sto preparando la risposta…</p>
       <div class="chatbot-bottom">
@@ -204,6 +204,8 @@
   window.visualViewport?.addEventListener('resize', fitViewport);
   window.visualViewport?.addEventListener('scroll', fitViewport);
   trigger.addEventListener('click', () => setOpen(trigger.getAttribute('aria-expanded') !== 'true'));
+  // Route page shortcuts through the same click observed by Analytics.
+  window.toggleChatbot = () => trigger.click();
   close.addEventListener('click', () => setOpen(false));
   root.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.inert) {
