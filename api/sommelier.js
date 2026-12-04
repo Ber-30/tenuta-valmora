@@ -1,4 +1,5 @@
 const { guides, catalog, instructions } = require('../lib/sommelier-knowledge.js');
+const wineFallback = require('../lib/sommelier-wine-fallback.js');
 
 const productIds = new Set(catalog.map(product => product.id));
 const linkIds = new Set(['visita', 'spedizioni', 'resi', 'shop', 'storia', 'contatti']);
@@ -50,6 +51,14 @@ function safeIds(values, allowed) {
   return Array.isArray(values) ? [...new Set(values.filter(value => allowed.has(value)))].slice(0, 2) : [];
 }
 
+function respondWithoutAI(res, messages) {
+  const reply = wineFallback(messages[messages.length - 1].content);
+  if (reply) return res.status(200).json({ ...reply, answer: reply.answer.slice(0, answerLimit) });
+  return res.status(503).json({
+    error: 'La chat IA non è disponibile in questo momento. Puoi chiedermi di abbinamenti, servizio, conservazione o delle bottiglie Valmora, oppure usare le domande rapide.'
+  });
+}
+
 module.exports = async function sommelier(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
@@ -85,9 +94,7 @@ module.exports = async function sommelier(req, res) {
   }
 
   const key = process.env.OPENAI_API_KEY;
-  if (!key) {
-    return res.status(503).json({ error: 'La chat libera non è ancora attiva. Puoi usare le domande rapide o contattarci.' });
-  }
+  if (!key) return respondWithoutAI(res, body.messages);
   const ip = req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
   if (rateLimited(ip, Date.now())) {
     res.setHeader('Retry-After', '60');
@@ -111,9 +118,10 @@ module.exports = async function sommelier(req, res) {
     if (!response.ok) throw new Error('OpenAI HTTP ' + response.status);
     const data = await response.json();
     const parts = (data.output || []).filter(item => item.type === 'message').flatMap(item => item.content || []);
-    if (parts.some(part => part.type === 'refusal') || data.status === 'incomplete') {
+    if (data.status === 'incomplete') return respondWithoutAI(res, body.messages);
+    if (parts.some(part => part.type === 'refusal')) {
       return res.status(200).json({
-        answer: 'Non riesco a rispondere a questa domanda. Puoi chiedermi dei nostri vini, delle visite o delle condizioni dello shop.',
+        answer: 'Non riesco a rispondere a questa domanda. Puoi chiedermi di vini, abbinamenti, visite o condizioni dello shop.',
         productIds: [],
         links: ['contatti']
       });
@@ -127,6 +135,6 @@ module.exports = async function sommelier(req, res) {
     });
   } catch (error) {
     console.warn('[sommelier] Provider unavailable:', error.name);
-    return res.status(503).json({ error: 'La chat IA non è disponibile in questo momento. Riprova o usa una domanda rapida.' });
+    return respondWithoutAI(res, body.messages);
   }
 };
