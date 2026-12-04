@@ -1,6 +1,6 @@
 # Tenuta Valmora
 
-Progetto universitario di gruppo: sito vetrina ed e-commerce di Tenuta Valmora, una cantina immaginaria dei Colli Euganei.
+Progetto di gruppo: sito vetrina ed e-commerce di Tenuta Valmora, una cantina immaginaria dei Colli Euganei.
 
 ## Pagine
 
