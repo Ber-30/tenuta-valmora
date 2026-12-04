@@ -1,6 +1,6 @@
 /* ==========================================================================
    TENUTA VALMORA - FOGLIO DI STILE PRINCIPALE
-   Ispirato all'eleganza classica e senza tempo delle grandi cantine italiane (antinori.it)
+   Ispirato all'eleganza classica e senza tempo delle grandi cantine italiane
    Colori basati sull'identità e sul logo ufficiale
    ========================================================================== */
 
@@ -20,7 +20,7 @@
   --color-gold-light: #F4EAD9;
   --color-gold-dark: #8C6A35;
 
-  --color-cream: #FAF7F2;
+  --color-cream: #F6F1E7;
   --color-sand: #F2ECE1;
   --color-paper: #FFFFFF;
 
@@ -116,10 +116,6 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-block;
 }
 
-.heading-eyebrow.light {
-  color: var(--color-gold-hover);
-}
-
 .section-title {
   font-size: 2.5rem;
   margin-bottom: 1rem;
@@ -183,31 +179,6 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: var(--shadow-md);
 }
 
-.btn-gold {
-  background-color: var(--color-gold);
-  color: #FFFFFF;
-  border: 1px solid var(--color-gold);
-}
-
-.btn-gold:hover {
-  background-color: var(--color-gold-hover);
-  border-color: var(--color-gold-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(176, 141, 87, 0.35);
-}
-
-.btn-outline {
-  background-color: transparent;
-  color: var(--color-wine-dark);
-  border: 1px solid var(--color-wine-dark);
-}
-
-.btn-outline:hover {
-  background-color: var(--color-wine-dark);
-  color: #FFFFFF;
-  transform: translateY(-2px);
-}
-
 .btn-outline-white {
   background-color: transparent;
   color: #FFFFFF;
@@ -248,14 +219,14 @@ h1, h2, h3, h4, h5, h6 {
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: rgba(250, 247, 242, 0.95);
+  background-color: rgba(246, 241, 231, 0.95);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
   transition: var(--transition);
 }
 
 .site-header.scrolled {
-  background-color: rgba(250, 247, 242, 0.98);
+  background-color: rgba(246, 241, 231, 0.98);
   box-shadow: var(--shadow-sm);
 }
 

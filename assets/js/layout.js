@@ -17,7 +17,7 @@
     // Testo breve sotto i 768px, testo completo da 768px (scelta fatta in layout.css).
     topbar: {
       short: 'Spedizione gratuita sopra i 99 €',
-      long: 'Spedizione gratuita in tutta Italia per ordini superiori a <strong>€99,00</strong> &bull; Consegna in cantinette isotermiche certificate'
+      long: 'Spedizione gratuita in tutta Italia per ordini superiori a 99&nbsp;€ &middot; Consegna in cantinette isotermiche'
     },
 
     pages: {
@@ -37,8 +37,9 @@
       { page: 'home', links: [] },
       { page: 'chi-siamo', links: [
         { label: 'La famiglia', href: 'chi-siamo.html#la-famiglia' },
-        { label: 'Le quattro generazioni', href: 'chi-siamo.html#generazioni' },
-        { label: 'Missione e valori', href: 'chi-siamo.html#missione' }
+        { label: 'La nostra storia', href: 'chi-siamo.html#generazioni' },
+        { label: 'La nostra missione', href: 'chi-siamo.html#missione' },
+        { label: 'I nostri valori', href: 'chi-siamo.html#valori' }
       ] },
       { page: 'shop', links: [
         { label: 'Tutti i vini', href: 'shop.html' },
@@ -46,8 +47,8 @@
         { label: 'Grandi riserve', href: 'shop.html?categoria=riserve' }
       ] },
       { page: 'contatti', links: [
+        { label: 'Recapiti', href: 'contatti.html#recapiti' },
         { label: 'Scrivici', href: 'contatti.html#scrivici' },
-        { label: 'Orari e indirizzo', href: 'contatti.html#recapiti' },
         { label: 'Come raggiungerci', href: 'contatti.html#come-raggiungerci' }
       ] }
     ],
@@ -169,7 +170,8 @@
                   '<span class="site-menu__plus" aria-hidden="true"></span></button>'
               : '') +
           '</div>' +
-          (hasLinks ? '<ul class="site-menu__list" id="' + id + '">' + items + '</ul>' : '') +
+          // Contenitore della fisarmonica: apre e chiude in altezza (vedi layout.css).
+          (hasLinks ? '<div class="site-menu__panel"><ul class="site-menu__list" id="' + id + '">' + items + '</ul></div>' : '') +
         '</li>';
     }).join('');
 
@@ -449,7 +451,7 @@
     function focusables() {
       return Array.prototype.filter.call(
         drawer.querySelectorAll('a[href], button:not([disabled])'),
-        function (el) { return el.offsetParent !== null; }
+        function (el) { return el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden'; }
       );
     }
 

@@ -510,7 +510,7 @@
   height: 1px;
   margin-left: -7px;
   background-color: currentColor;
-  transition: transform 0.9s var(--vm-ease);
+  transition: transform 0.45s var(--vm-ease);
 }
 
 .site-menu__plus::after {
@@ -521,16 +521,50 @@
   transform: rotate(0deg);
 }
 
+/* Fisarmonica: l'altezza passa da 0 al contenuto (grid-template-rows 0fr -> 1fr).
+   Chiusa è "visibility: hidden", così le sottovoci non si raggiungono con Tab. */
+.site-menu__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.45s var(--vm-ease), visibility 0s linear 0.45s;
+}
+
+.site-menu__col--open .site-menu__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.45s var(--vm-ease), visibility 0s linear 0s;
+}
+
 .site-menu__list {
-  display: none;
+  min-height: 0;
+  overflow: hidden;
   margin: 0;
-  padding: 0 0 1.25rem;
+  padding: 0;
   list-style: none;
 }
 
-.site-menu__col--open .site-menu__list {
-  display: block;
+/* Spazio sotto l'ultima voce dentro l'area che si chiude */
+.site-menu__list li:last-child {
+  padding-bottom: 1.25rem;
 }
+
+/* Sottovoci in sequenza: dissolvenza e pochi px di spostamento, 40 ms l'una dall'altra */
+.site-menu__list li {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 0.35s var(--vm-ease), transform 0.35s var(--vm-ease);
+}
+
+.site-menu__col--open .site-menu__list li {
+  opacity: 1;
+  transform: none;
+}
+
+.site-menu__col--open .site-menu__list li:nth-child(1) { transition-delay: 0.08s; }
+.site-menu__col--open .site-menu__list li:nth-child(2) { transition-delay: 0.12s; }
+.site-menu__col--open .site-menu__list li:nth-child(3) { transition-delay: 0.16s; }
+.site-menu__col--open .site-menu__list li:nth-child(4) { transition-delay: 0.2s; }
 
 .site-menu__link {
   display: inline-block;
@@ -625,17 +659,20 @@
   }
 }
 
-/* Da 1024px (come l'header): 4 colonne uguali, testo centrato */
+/* Da 1024px (come l'header): 4 colonne uguali, testo centrato,
+   blocco centrato in verticale tra la barra in alto e il fondo */
 @media (min-width: 1024px) {
   .site-menu__nav {
-    padding-top: 14vh;
+    align-items: center;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
   }
 
   .site-menu__cols {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem;
-    max-width: 1040px;
+    gap: 3rem;
+    max-width: 1280px;
     margin: 0 auto;
   }
 
@@ -656,7 +693,7 @@
   .site-menu__title {
     display: block;
     padding: 0;
-    font-size: clamp(1.6rem, 2.2vw, 2.4rem);
+    font-size: clamp(2rem, 2.75vw, 3rem);
     white-space: nowrap;
   }
 
@@ -665,18 +702,32 @@
     display: block;
     width: 28px;
     height: 1px;
-    margin: 1rem auto 1.25rem;
+    margin: 1.25rem auto 1.5rem;
     background-color: var(--vm-oro);
   }
 
-  .site-menu__list {
+  /* Su desktop le sottovoci sono sempre visibili: niente fisarmonica */
+  .site-menu__panel,
+  .site-menu__col--open .site-menu__panel {
     display: block;
-    padding: 0;
+    visibility: visible;
+    transition: none;
+  }
+
+  .site-menu__list li,
+  .site-menu__col--open .site-menu__list li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .site-menu__list li:last-child {
+    padding-bottom: 0;
   }
 
   .site-menu__link {
-    padding: 0.35rem 0;
-    font-size: 0.88rem;
+    padding: 0.5rem 0;
+    font-size: 0.95rem;
   }
 }
 
@@ -1217,6 +1268,619 @@
 }
 
 /* ==========================================================================
+   Carrello e checkout (markup nelle pagine, aggiornati da cart.js e checkout.js)
+   Neutralizza da components.css: fascia scura, angoli arrotondati, ombre,
+   oro pieno, colori del marchio di pagamento. Avviso "aggiunto al carrello".
+   ========================================================================== */
+
+/* --- Carrello laterale --------------------------------------------------- */
+
+.cart-backdrop {
+  background: rgba(46, 12, 20, 0.6);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.cart-drawer {
+  background: var(--vm-crema);
+  box-shadow: none;
+  border-left: 1px solid var(--vm-linea);
+  transition: right 0.6s var(--vm-ease);
+}
+
+.cart-header {
+  padding: 1.25rem 1.5rem;
+  background-color: var(--vm-crema);
+  color: var(--vm-bordeaux);
+  border-bottom: 1px solid var(--vm-linea);
+}
+
+.cart-header-title {
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.cart-header-title h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--vm-bordeaux);
+}
+
+/* Contatore: piccolo e sobrio */
+.cart-header-badge {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--vm-vinaccia);
+  font-variant-numeric: lining-nums;
+}
+
+.cart-close-btn,
+.checkout-close-btn {
+  width: 44px;
+  height: 44px;
+  margin-right: -0.6rem;
+  border-radius: 0;
+  background: transparent;
+  color: var(--vm-bordeaux);
+  font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+.cart-close-btn:hover,
+.checkout-close-btn:hover {
+  background: var(--vm-bordeaux);
+  color: var(--vm-crema);
+}
+
+/* Barra della spedizione gratuita: sottile, bordeaux su crema scura */
+.cart-shipping-bar {
+  padding: 1rem 1.5rem 1.1rem;
+  background: var(--vm-crema);
+  border-bottom: 1px solid var(--vm-linea);
+}
+
+.shipping-bar-text {
+  gap: 1rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--vm-testo);
+}
+
+.shipping-bar-text strong {
+  font-weight: 600;
+  color: var(--vm-bordeaux);
+}
+
+.shipping-bar-text span + span {
+  color: var(--vm-vinaccia);
+  font-variant-numeric: lining-nums;
+}
+
+.shipping-bar-progress {
+  height: 2px;
+  border-radius: 0;
+  background: #F0E7D6;
+}
+
+.shipping-bar-fill {
+  border-radius: 0;
+  background: var(--vm-bordeaux);
+  transition: width 0.6s var(--vm-ease);
+}
+
+/* Righe prodotto */
+.cart-items-container {
+  padding: 0.5rem 1.5rem;
+}
+
+.cart-item {
+  gap: 1rem;
+  padding: 1.25rem 0;
+  margin: 0;
+  border-bottom: 1px solid var(--vm-linea);
+}
+
+.cart-item-img {
+  width: 64px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #F0E7D6;
+  object-fit: cover;
+}
+
+.cart-item-title {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--vm-bordeaux);
+}
+
+.cart-item-vintage {
+  margin-bottom: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--vm-vinaccia);
+}
+
+.cart-item-meta {
+  gap: 0.75rem;
+}
+
+.cart-qty-ctrl {
+  border: 1px solid var(--vm-linea);
+  border-radius: 0;
+  background: transparent;
+}
+
+.cart-qty-btn {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  color: var(--vm-bordeaux);
+}
+
+.cart-qty-btn:hover {
+  background: #F0E7D6;
+}
+
+.cart-qty-val {
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+}
+
+.cart-item-price {
+  margin-left: auto;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+  color: var(--vm-bordeaux);
+}
+
+.cart-item-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #5B4A4E;
+}
+
+.cart-item-remove:hover {
+  color: var(--vm-bordeaux);
+}
+
+/* Carrello vuoto */
+.cart-empty {
+  padding: 3.5rem 1.5rem;
+  text-align: left;
+  color: #5B4A4E;
+}
+
+.cart-empty h4 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--vm-bordeaux);
+}
+
+.cart-empty p {
+  margin: 0 0 1.75rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+/* Link testuale sottolineato con freccia, come nella Home */
+.cart-empty-link,
+.checkout-test-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0 0.45rem;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--vm-bordeaux);
+  cursor: pointer;
+  transition: color 0.4s ease;
+}
+
+.cart-empty-link::after,
+.checkout-test-link::after {
+  content: '\2192';
+  letter-spacing: 0;
+  transition: transform 0.6s var(--vm-ease);
+}
+
+.cart-empty-link:hover,
+.checkout-test-link:hover {
+  color: var(--vm-vinaccia);
+}
+
+.cart-empty-link:hover::after,
+.checkout-test-link:hover::after {
+  transform: translateX(4px);
+}
+
+/* Piede: totali e bottone */
+.cart-footer {
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--vm-crema);
+  border-top: 1px solid var(--vm-linea);
+  box-shadow: none;
+}
+
+.cart-summary-row,
+.checkout-summary-row {
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
+  font-variant-numeric: lining-nums;
+  color: #5B4A4E;
+}
+
+.cart-summary-row.total,
+.checkout-summary-row.total {
+  margin: 0.85rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--vm-linea);
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: var(--vm-bordeaux);
+}
+
+.cart-vat-note {
+  margin: 0.2rem 0 0;
+  font-size: 0.72rem;
+  text-align: right;
+  color: #5B4A4E;
+}
+
+/* Bottoni primari: rettangolari, pieni bordeaux, testo crema maiuscolo spaziato */
+.cart-checkout-btn,
+.checkout-pay-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--vm-bordeaux);
+  border-radius: 0;
+  background-color: var(--vm-bordeaux);
+  color: var(--vm-crema);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+.cart-checkout-btn:hover,
+.checkout-pay-btn:hover {
+  background-color: var(--vm-bordeaux-scuro);
+  border-color: var(--vm-bordeaux-scuro);
+}
+
+.cart-drawer button:focus-visible,
+.cart-drawer a:focus-visible,
+.checkout-modal button:focus-visible {
+  outline: 2px solid var(--vm-bordeaux);
+  outline-offset: 3px;
+}
+
+/* --- Finestra di pagamento ------------------------------------------------ */
+
+.checkout-modal-backdrop {
+  background: rgba(46, 12, 20, 0.82);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* La finestra non scorre: scorre solo il corpo, così intestazione e
+   schermata "in elaborazione" coprono sempre la parte visibile. */
+.checkout-modal {
+  max-width: 640px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--vm-crema);
+  box-shadow: none;
+}
+
+.checkout-modal-header {
+  flex: 0 0 auto;
+  gap: 1rem;
+  padding: 1.25rem 2rem;
+  background: var(--vm-crema);
+  color: var(--vm-bordeaux);
+  border-bottom: 1px solid var(--vm-linea);
+}
+
+.checkout-title {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--vm-bordeaux);
+}
+
+.checkout-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.75rem 2rem 2rem;
+}
+
+/* Modalità di prova: riquadro sobrio con bordo rosa */
+.checkout-test-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 2rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--vm-rosa);
+  background: var(--vm-crema);
+}
+
+.checkout-test-note p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--vm-testo);
+}
+
+.checkout-step-title {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--vm-bordeaux);
+}
+
+.checkout-step-title:not(:first-child) {
+  margin-top: 2.25rem;
+}
+
+.checkout-form-grid {
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Città su tutta la riga, CAP e provincia affiancati; da 600px su una riga */
+.checkout-form-grid--city {
+  grid-template-columns: 1fr 1fr;
+}
+
+.checkout-form-grid--city .form-group:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 600px) {
+  .checkout-form-grid--city {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+
+  .checkout-form-grid--city .form-group:first-child {
+    grid-column: auto;
+  }
+}
+
+/* Campi come il modulo di Contatti */
+.checkout-modal .form-group {
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.checkout-modal .form-label {
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vm-bordeaux);
+}
+
+.checkout-modal .form-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid rgba(94, 26, 40, 0.28);
+  border-radius: 0;
+  background-color: #FAF7F2;
+  box-shadow: none;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--vm-testo);
+  transition: border-color 0.4s ease;
+}
+
+.checkout-modal .form-input::placeholder {
+  color: #8A7A7E;
+  opacity: 1;
+}
+
+.checkout-modal .form-input:focus {
+  border-color: var(--vm-bordeaux);
+  outline: none;
+  box-shadow: none;
+}
+
+.checkout-modal .form-input:focus-visible {
+  outline: 1px solid var(--vm-bordeaux);
+  outline-offset: 0;
+}
+
+/* Riquadro della carta: bordo sottile, nessun colore del marchio */
+.stripe-box {
+  margin-bottom: 1.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--vm-linea);
+  border-radius: 0;
+  background: transparent;
+}
+
+.stripe-box .checkout-form-grid:last-child {
+  margin-bottom: 0;
+}
+
+.checkout-card-note {
+  margin: 0 0 1.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vm-vinaccia);
+}
+
+.checkout-order-summary-box {
+  margin-bottom: 0;
+  padding: 1.25rem;
+  border-radius: 0;
+  background: #F0E7D6;
+}
+
+.checkout-pay-btn {
+  margin-top: 1.5rem;
+}
+
+/* Schermata "in elaborazione" e messaggio di errore */
+.checkout-processing-overlay {
+  padding: 2rem;
+  border-radius: 0;
+  background: rgba(246, 241, 231, 0.97);
+  text-align: center;
+}
+
+.checkout-processing-overlay .spinner {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--vm-rosa);
+  border-top-color: var(--vm-bordeaux);
+}
+
+.checkout-processing-status {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--vm-bordeaux);
+}
+
+.checkout-status-note {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #5B4A4E;
+}
+
+.checkout-status-note--error {
+  font-weight: 500;
+  color: var(--vm-bordeaux);
+}
+
+/* Mobile: finestra a tutto schermo, bottone finale sempre raggiungibile */
+@media (max-width: 599px) {
+  .checkout-modal-backdrop {
+    padding: 0;
+  }
+
+  .checkout-modal {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+  }
+
+  .checkout-modal-header {
+    padding: 0.75rem 1.5rem;
+  }
+
+  .checkout-title {
+    font-size: 1.5rem;
+  }
+
+  .checkout-modal-body {
+    padding: 1.5rem 1.5rem calc(2rem + env(safe-area-inset-bottom));
+  }
+
+  .stripe-box,
+  .checkout-order-summary-box {
+    padding: 1rem;
+  }
+}
+
+/* --- Avviso "aggiunto al carrello" ----------------------------------------- */
+
+.toast-container {
+  z-index: 1200;
+}
+
+/* Su mobile compare in alto: non copre il bottone "Procedi al pagamento" */
+@media (max-width: 599px) {
+  .toast-container {
+    top: calc(1rem + env(safe-area-inset-top));
+    bottom: auto;
+    left: 1rem;
+    right: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-drawer,
+  .shipping-bar-fill,
+  .cart-empty-link::after,
+  .checkout-test-link::after,
+  .checkout-modal .form-input {
+    transition: none;
+  }
+
+  .cart-empty-link:hover::after,
+  .checkout-test-link:hover::after {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
    Movimento ridotto: solo cambio di stato, senza transizioni
    ========================================================================== */
 
@@ -1227,6 +1891,10 @@
   .mobile-nav-drawer.site-menu,
   .mobile-nav-drawer.site-menu.open,
   .site-menu__col,
+  .site-menu__panel,
+  .site-menu__col--open .site-menu__panel,
+  .site-menu__list li,
+  .site-menu__col--open .site-menu__list li,
   .site-menu__plus::before,
   .site-menu__plus::after,
   .site-menu__title,
