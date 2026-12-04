@@ -99,7 +99,7 @@ const PRODUCTS = [
     vintage: "2018",
     category: "riserve",
     price: 85.00,
-    badge: "Flagship Cuvée - Cofanetto Pregiato",
+    badge: "Cuvée di famiglia · Cofanetto in legno",
     rating: 98,
     alcohol: "15.5% Vol.",
     format: "750 ml in cofanetto di rovere",

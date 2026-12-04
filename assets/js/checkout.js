@@ -9,7 +9,7 @@ const STRIPE_ACCOUNT_ID = 'acct_1UcT3aDodjpmDiIw';
 function openCheckoutModal() {
   const cart = window.getCart ? window.getCart() : [];
   if (cart.length === 0) {
-    alert('Il tuo carrello è vuoto. Aggiungi prima delle bottiglie dalla sezione Shop!');
+    alert('Il tuo carrello è vuoto: aggiungi prima qualche bottiglia dallo shop.');
     return;
   }
 
@@ -36,10 +36,12 @@ function updateCheckoutSummary() {
   const totalEl = document.getElementById('checkout-total-val');
   const payBtnText = document.getElementById('checkout-pay-btn-text');
 
-  if (subtotalEl) subtotalEl.textContent = `€${totals.subtotal.toFixed(2)}`;
-  if (shippingEl) shippingEl.textContent = totals.isFreeShipping ? 'Gratuita' : `€${totals.shipping.toFixed(2)}`;
-  if (totalEl) totalEl.textContent = `€${totals.total.toFixed(2)}`;
-  if (payBtnText) payBtnText.textContent = `Paga €${totals.total.toFixed(2)} (Modalità Test)`;
+  // Prezzi all'italiana (28,00 €) con formatPrice di products.js
+  const euro = value => window.formatPrice ? window.formatPrice(value) : value.toFixed(2).replace('.', ',') + '\u00a0€';
+  if (subtotalEl) subtotalEl.textContent = euro(totals.subtotal);
+  if (shippingEl) shippingEl.textContent = totals.isFreeShipping ? 'Gratuita' : euro(totals.shipping);
+  if (totalEl) totalEl.textContent = euro(totals.total);
+  if (payBtnText) payBtnText.textContent = 'Paga ora';
 
   const stripeKeyBadge = document.getElementById('stripe-connected-badge');
   if (stripeKeyBadge) {
@@ -62,7 +64,7 @@ function autofillStripeTestData() {
   document.getElementById('checkout-card-cvc').value = '123';
   document.getElementById('checkout-card-name').value = 'MARCO ROSSI';
   
-  window.showToast('✓ Dati di test Stripe compilati automaticamente!', false);
+  window.showToast('Dati di prova compilati.', false);
 }
 
 // Elaborazione pagamento con chiamata reale all'API Stripe e timeout di sicurezza
@@ -77,7 +79,7 @@ function handleCheckoutSubmit(e) {
 
   const cardNumber = document.getElementById('checkout-card-number').value.replace(/\s+/g, '');
   if (cardNumber.length < 15) {
-    alert('Inserisci un numero di carta valido (es. carta di test Stripe 4242...)');
+    alert('Inserisci un numero di carta valido (per la prova: 4242 4242 4242 4242).');
     return;
   }
 
@@ -85,7 +87,7 @@ function handleCheckoutSubmit(e) {
   const statusText = document.getElementById('checkout-processing-status');
   if (overlay) overlay.classList.add('active');
 
-  if (statusText) statusText.innerHTML = `Connessione a Stripe Sandbox...<br><small style="font-size:0.8rem; font-weight:normal; color:#888;">Elaborazione transazione di prova in corso...</small>`;
+  if (statusText) statusText.innerHTML = `Pagamento in corso…<br><small class="checkout-status-note">Non chiudere la finestra.</small>`;
 
   const totals = window.getCartTotals();
   const cart = window.getCart();
@@ -103,7 +105,7 @@ function handleCheckoutSubmit(e) {
     if (isFinalized) return;
     isFinalized = true;
     if (statusText) {
-      statusText.innerHTML = `Pagamento non riuscito<br><small style="font-size:0.8rem; font-weight:normal; color:#C0392B;">${message}</small>`;
+      statusText.innerHTML = `Pagamento non riuscito<br><small class="checkout-status-note checkout-status-note--error">${message}</small>`;
     }
     setTimeout(() => { if (overlay) overlay.classList.remove('active'); }, 2500);
   }
@@ -153,7 +155,7 @@ function handleCheckoutSubmit(e) {
     sessionStorage.setItem('valmora_confirmed_order', JSON.stringify(orderPayload));
     window.clearCart();
 
-    if (statusText) statusText.innerHTML = `Pagamento Confermato su Stripe!<br><small style="font-size:0.8rem; color:#27AE60;">Transazione: ${stripePaymentId}</small>`;
+    if (statusText) statusText.innerHTML = `Pagamento confermato.<br><small class="checkout-status-note">Ti portiamo al riepilogo dell'ordine…</small>`;
 
     setTimeout(() => {
       window.location.href = `ordine-confermato.html?orderId=${encodeURIComponent(orderId)}`;

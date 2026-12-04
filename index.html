@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tenuta Valmora | Rossi d'Autore nei Colli Euganei</title>
+  <title>Tenuta Valmora · Rossi d'autore dei Colli Euganei</title>
   <meta name="description" content="Tenuta Valmora è una cantina storica dei Colli Euganei, guidata dalla stessa famiglia da quattro generazioni e celebre per i suoi grandi rossi d'autore.">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-valmora.svg">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261204">
   <link rel="stylesheet" href="assets/css/components.css?v=sommelier-3">
-  <link rel="stylesheet" href="assets/css/home.css">
-  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261204">
+  <link rel="stylesheet" href="assets/css/layout.css?v=20261204">
   <link rel="stylesheet" href="assets/css/cookie-consent.css">
   <script defer src="assets/js/cookie-consent.js?v=2"></script>
   <meta property="og:type" content="website">
@@ -41,7 +41,7 @@
   <noscript><span class="home-nojs"></span></noscript>
 
   <!-- Topbar, header e pannello Menu: generati da assets/js/layout.js -->
-  <script src="assets/js/layout.js?v=consenso-1" data-part="header"></script>
+  <script src="assets/js/layout.js?v=20261204" data-part="header"></script>
   <noscript>
     <nav class="site-noscript-nav" aria-label="Navigazione principale">
       <a href="index.html">Home</a>
@@ -337,7 +337,7 @@
   </main>
 
   <!-- Footer: generato da assets/js/layout.js -->
-  <script src="assets/js/layout.js?v=consenso-1" data-part="footer"></script>
+  <script src="assets/js/layout.js?v=20261204" data-part="footer"></script>
   <noscript>
     <div class="site-noscript-footer">
       <p><strong>Tenuta Valmora</strong> &middot; Via dei Colli Euganei 42, 35037 Teolo (Padova)</p>
@@ -354,8 +354,7 @@
   <div class="cart-drawer" id="cart-drawer">
     <div class="cart-header">
       <div class="cart-header-title">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-        <h3>Il Tuo Carrello</h3>
+        <h3>Il tuo carrello</h3>
         <span class="cart-header-badge cart-count-val">0</span>
       </div>
       <button type="button" class="cart-close-btn" id="cart-close-btn" aria-label="Chiudi carrello">&times;</button>
@@ -363,80 +362,63 @@
 
     <div class="cart-shipping-bar">
       <div class="shipping-bar-text" id="shipping-bar-text">
-        <span>Aggiungi per la spedizione gratuita</span>
+        <span>Spedizione gratuita sopra i 99&nbsp;€</span>
       </div>
       <div class="shipping-bar-progress">
         <div class="shipping-bar-fill" id="shipping-bar-fill" style="width:0%;"></div>
       </div>
     </div>
 
-    <!-- Items List -->
     <div class="cart-items-container" id="cart-items-container"></div>
 
-    <!-- Empty State -->
     <div class="cart-empty" id="cart-empty-state">
-      <div class="cart-empty-icon">🍷</div>
-      <h4>Il tuo carrello è vuoto</h4>
-      <p style="margin-bottom:1.5rem; font-size:0.9rem;">Non hai ancora aggiunto nessuna bottiglia della nostra cantina.</p>
-      <a href="shop.html" class="btn btn-primary" onclick="closeCartDrawer()">Esplora lo Shop</a>
+      <h4>Il tuo carrello è vuoto.</h4>
+      <p>Non hai ancora aggiunto nessuna bottiglia della nostra cantina.</p>
+      <a href="shop.html" class="cart-empty-link" onclick="closeCartDrawer()">Vai allo shop</a>
     </div>
 
-    <!-- Footer Carrello con subtotali e checkout -->
     <div class="cart-footer" id="cart-footer" style="display:none;">
       <div class="cart-summary-row">
-        <span>Subtotale bottiglie:</span>
-        <span id="cart-subtotal-val">€0.00</span>
+        <span>Subtotale bottiglie</span>
+        <span id="cart-subtotal-val">0,00&nbsp;€</span>
       </div>
       <div class="cart-summary-row">
-        <span>Spedizione isotermica:</span>
-        <span id="cart-shipping-val">€7.90</span>
+        <span>Spedizione isotermica</span>
+        <span id="cart-shipping-val">7,90&nbsp;€</span>
       </div>
       <div class="cart-summary-row total">
-        <span>Totale ordine:</span>
-        <span id="cart-total-val">€0.00</span>
+        <span>Totale ordine</span>
+        <span id="cart-total-val">0,00&nbsp;€</span>
       </div>
-      <button type="button" class="btn btn-gold cart-checkout-btn" id="cart-checkout-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-        Procedi al Pagamento Sicuro
+      <p class="cart-vat-note">IVA inclusa</p>
+      <button type="button" class="cart-checkout-btn" id="cart-checkout-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10"></rect><path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path></svg>
+        Procedi al pagamento
       </button>
-      <p class="cart-guarantee-note">🔒 Pagamento protetto con Stripe &bull; Garanzia bottiglia perfetta</p>
     </div>
   </div>
 
-  <!-- 2. Modale Checkout Stripe (Test Mode) -->
+  <!-- Finestra di pagamento (modalità di prova) -->
   <div class="checkout-modal-backdrop" id="checkout-modal-backdrop">
     <div class="checkout-modal">
       <div class="checkout-modal-header">
-        <div class="checkout-header-info">
-          <h3 style="font-family:var(--font-serif); font-size:1.4rem; color:#FFFFFF;">Checkout Tenuta Valmora</h3>
-          <span class="stripe-badge-test">⚡ Stripe Test Mode</span>
-          <span id="stripe-connected-badge" style="background:rgba(46,204,113,0.18); color:#2ECC71; font-size:0.68rem; padding:0.25rem 0.55rem; border-radius:9999px; border:1px solid #2ECC71;">🟢 Account Collegato (pk_test_51UXz...)</span>
-        </div>
-        <button type="button" class="checkout-close-btn" id="checkout-close-btn">&times;</button>
+        <h3 class="checkout-title">Completa l'ordine</h3>
+        <button type="button" class="checkout-close-btn" id="checkout-close-btn" aria-label="Chiudi">&times;</button>
       </div>
 
-      <!-- Processing Overlay -->
       <div class="checkout-processing-overlay" id="checkout-processing-overlay">
         <div class="spinner"></div>
-        <h4 style="font-size:1.3rem; margin-bottom:0.5rem; color:var(--color-wine-dark);" id="checkout-processing-status">Elaborazione pagamento Stripe in corso...</h4>
-        <p style="font-size:0.85rem; color:var(--color-text-muted);">Non chiudere la finestra, stiamo confermando il tuo ordine.</p>
+        <h4 class="checkout-processing-status" id="checkout-processing-status">Pagamento in corso…</h4>
       </div>
 
       <div class="checkout-modal-body">
-        <!-- Banner Autofill Test Stripe -->
-        <div class="stripe-test-card-banner" id="stripe-autofill-btn" title="Clicca per compilare automaticamente">
-          <div style="display:flex; align-items:center; gap:0.5rem;">
-            <span>💡 <strong>Modalità Test Attiva:</strong> Clicca qui per compilare con dati di prova Stripe</span>
-          </div>
-          <span style="font-weight:700; text-decoration:underline;">Autocompila</span>
+        <div class="checkout-test-note">
+          <p>Modalità di prova: nessun addebito reale.</p>
+          <button type="button" class="checkout-test-link" id="stripe-autofill-btn">Autocompila con dati di prova</button>
         </div>
 
         <form id="checkout-form">
-          <!-- Step 1: Dati di spedizione -->
-          <h4 class="checkout-step-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-            1. Indirizzo di Spedizione
-          </h4>
+          <h4 class="checkout-step-title">1. Indirizzo di spedizione</h4>
           <div class="checkout-form-grid two-cols">
             <div class="form-group">
               <label class="form-label" for="checkout-first-name">Nome *</label>
@@ -450,21 +432,23 @@
 
           <div class="checkout-form-grid two-cols">
             <div class="form-group">
-              <label class="form-label" for="checkout-email">Email per conferma ordine *</label>
+              <label class="form-label" for="checkout-email">Email *</label>
               <input type="email" id="checkout-email" class="form-input" required placeholder="mario.rossi@example.com">
             </div>
             <div class="form-group">
-              <label class="form-label" for="checkout-phone">Telefono (per il corriere) *</label>
+              <label class="form-label" for="checkout-phone">Telefono *</label>
               <input type="tel" id="checkout-phone" class="form-input" required placeholder="+39 340 1234567">
             </div>
           </div>
 
-          <div class="form-group" style="margin-bottom:1rem;">
-            <label class="form-label" for="checkout-address">Indirizzo e Numero Civico *</label>
-            <input type="text" id="checkout-address" class="form-input" required placeholder="Via Monte Ceva 15">
+          <div class="checkout-form-grid">
+            <div class="form-group">
+              <label class="form-label" for="checkout-address">Indirizzo *</label>
+              <input type="text" id="checkout-address" class="form-input" required placeholder="Via Monte Ceva 15">
+            </div>
           </div>
 
-          <div class="checkout-form-grid" style="grid-template-columns: 2fr 1fr 1fr;">
+          <div class="checkout-form-grid checkout-form-grid--city">
             <div class="form-group">
               <label class="form-label" for="checkout-city">Città *</label>
               <input type="text" id="checkout-city" class="form-input" required placeholder="Abano Terme">
@@ -479,67 +463,49 @@
             </div>
           </div>
 
-          <!-- Step 2: Pagamento Stripe Test -->
-          <h4 class="checkout-step-title" style="margin-top:1.5rem;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-            2. Pagamento Protetto con Carta (Stripe Test)
-          </h4>
-
+          <h4 class="checkout-step-title">2. Pagamento</h4>
           <div class="stripe-box">
-            <div class="stripe-box-header">
-              <span class="stripe-logo-text">stripe</span>
-              <div style="font-size:0.75rem; color:#6B7280; display:flex; align-items:center; gap:4px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                Connessione SSL 256-bit Crittografata
+            <p class="checkout-card-note">Pagamento di prova gestito con Stripe</p>
+            <div class="checkout-form-grid">
+              <div class="form-group">
+                <label class="form-label" for="checkout-card-name">Intestatario carta *</label>
+                <input type="text" id="checkout-card-name" class="form-input" required placeholder="MARIO ROSSI">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="checkout-card-number">Numero carta *</label>
+                <input type="text" id="checkout-card-number" class="form-input" required placeholder="4242 4242 4242 4242" maxlength="19" inputmode="numeric">
               </div>
             </div>
-
-            <div class="form-group" style="margin-bottom:1rem;">
-              <label class="form-label" for="checkout-card-name">Intestatario Carta *</label>
-              <input type="text" id="checkout-card-name" class="form-input" required placeholder="MARIO ROSSI">
-            </div>
-
-            <div class="form-group" style="margin-bottom:1rem;">
-              <label class="form-label" for="checkout-card-number">Numero Carta *</label>
-              <div class="stripe-input-wrapper">
-                <input type="text" id="checkout-card-number" class="form-input" required placeholder="4242 4242 4242 4242" maxlength="19">
-                <div class="card-icons-inline">
-                  <span>💳 Visa</span>
-                  <span>Mastercard</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="checkout-form-grid two-cols" style="margin-bottom:0;">
+            <div class="checkout-form-grid two-cols">
               <div class="form-group">
                 <label class="form-label" for="checkout-card-exp">Scadenza (MM/AA) *</label>
-                <input type="text" id="checkout-card-exp" class="form-input" required placeholder="12/28" maxlength="5">
+                <input type="text" id="checkout-card-exp" class="form-input" required placeholder="12/28" maxlength="5" inputmode="numeric">
               </div>
               <div class="form-group">
-                <label class="form-label" for="checkout-card-cvc">CVC / CVV *</label>
-                <input type="text" id="checkout-card-cvc" class="form-input" required placeholder="123" maxlength="4">
+                <label class="form-label" for="checkout-card-cvc">CVC *</label>
+                <input type="text" id="checkout-card-cvc" class="form-input" required placeholder="123" maxlength="4" inputmode="numeric">
               </div>
             </div>
           </div>
 
-          <!-- Riepilogo Costi -->
           <div class="checkout-order-summary-box">
             <div class="checkout-summary-row">
-              <span>Totale prodotti:</span>
-              <span id="checkout-subtotal-val">€0.00</span>
+              <span>Subtotale bottiglie</span>
+              <span id="checkout-subtotal-val">0,00&nbsp;€</span>
             </div>
             <div class="checkout-summary-row">
-              <span>Spedizione:</span>
-              <span id="checkout-shipping-val">€0.00</span>
+              <span>Spedizione isotermica</span>
+              <span id="checkout-shipping-val">0,00&nbsp;€</span>
             </div>
             <div class="checkout-summary-row total">
-              <span>Totale da Pagare:</span>
-              <span id="checkout-total-val">€0.00</span>
+              <span>Totale da pagare</span>
+              <span id="checkout-total-val">0,00&nbsp;€</span>
             </div>
+            <p class="cart-vat-note">IVA inclusa</p>
           </div>
 
-          <button type="submit" class="btn btn-gold" style="width:100%; padding:1rem; font-size:1rem;" id="checkout-submit-btn">
-            <span id="checkout-pay-btn-text">Paga Ora in Modalità Test</span> &rarr;
+          <button type="submit" class="checkout-pay-btn" id="checkout-submit-btn">
+            <span id="checkout-pay-btn-text">Paga ora</span> &rarr;
           </button>
         </form>
       </div>
@@ -594,9 +560,9 @@
   <div class="chatbot-wrapper"></div>
 
   <!-- Script JS -->
-  <script src="assets/js/products.js"></script>
-  <script src="assets/js/cart.js"></script>
-  <script src="assets/js/checkout.js?v=consenso-1"></script>
+  <script src="assets/js/products.js?v=20261204"></script>
+  <script src="assets/js/cart.js?v=20261204"></script>
+  <script src="assets/js/checkout.js?v=20261204"></script>
   <script src="assets/js/chatbot.js?v=sommelier-3"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/home.js"></script>

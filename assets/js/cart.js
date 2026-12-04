@@ -6,6 +6,11 @@ const CART_STORAGE_KEY = 'valmora_cart_items_v1';
 const FREE_SHIPPING_THRESHOLD = 99.00;
 const STANDARD_SHIPPING_COST = 7.90;
 
+// Prezzo all'italiana (28,00 €) con formatPrice di products.js
+function euro(value) {
+  return window.formatPrice ? window.formatPrice(value) : value.toFixed(2).replace('.', ',') + '\u00a0€';
+}
+
 // Carica carrello da localStorage
 function getCart() {
   try {
@@ -121,7 +126,7 @@ function updateCartUI() {
       emptyState.style.display = 'block';
       footerEl.style.display = 'none';
       if (shippingBarText) {
-        shippingBarText.innerHTML = `<span>Aggiungi <strong>€${FREE_SHIPPING_THRESHOLD.toFixed(2)}</strong> per la spedizione gratuita</span>`;
+        shippingBarText.innerHTML = `<span>Spedizione gratuita sopra i ${FREE_SHIPPING_THRESHOLD}&nbsp;€</span>`;
       }
       if (shippingBarFill) shippingBarFill.style.width = '0%';
     } else {
@@ -133,12 +138,12 @@ function updateCartUI() {
       if (shippingBarFill && shippingBarText) {
         if (isFreeShipping) {
           shippingBarFill.style.width = '100%';
-          shippingBarText.innerHTML = `<span style="color:#27AE60;">🎉 <strong>Congratulazioni!</strong> Hai diritto alla spedizione gratuita</span>`;
+          shippingBarText.innerHTML = `<span>La spedizione è gratuita.</span>`;
         } else {
-          const diff = (FREE_SHIPPING_THRESHOLD - subtotal).toFixed(2);
+          const diff = euro(FREE_SHIPPING_THRESHOLD - subtotal);
           const percent = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
           shippingBarFill.style.width = `${percent}%`;
-          shippingBarText.innerHTML = `<span>Ti mancano <strong>€${diff}</strong> per la <strong>spedizione gratuita</strong></span><span>${percent}%</span>`;
+          shippingBarText.innerHTML = `<span>Ti mancano <strong>${diff}</strong> per la spedizione gratuita</span><span>${percent}%</span>`;
         }
       }
 
@@ -155,7 +160,7 @@ function updateCartUI() {
                 <span class="cart-qty-val">${item.quantity}</span>
                 <button type="button" class="cart-qty-btn" onclick="updateCartItemQty('${item.id}', 1)" aria-label="Aumenta">+</button>
               </div>
-              <div class="cart-item-price">€${(item.price * item.quantity).toFixed(2)}</div>
+              <div class="cart-item-price">${euro(item.price * item.quantity)}</div>
               <button type="button" class="cart-item-remove" onclick="removeFromCart('${item.id}')" title="Rimuovi prodotto" aria-label="Rimuovi">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
               </button>
@@ -169,9 +174,9 @@ function updateCartUI() {
       const shippingEl = document.getElementById('cart-shipping-val');
       const totalEl = document.getElementById('cart-total-val');
 
-      if (subtotalEl) subtotalEl.textContent = `€${subtotal.toFixed(2)}`;
-      if (shippingEl) shippingEl.textContent = isFreeShipping ? 'Gratuita' : `€${shipping.toFixed(2)}`;
-      if (totalEl) totalEl.textContent = `€${total.toFixed(2)}`;
+      if (subtotalEl) subtotalEl.textContent = euro(subtotal);
+      if (shippingEl) shippingEl.textContent = isFreeShipping ? 'Gratuita' : euro(shipping);
+      if (totalEl) totalEl.textContent = euro(total);
     }
   }
 }
