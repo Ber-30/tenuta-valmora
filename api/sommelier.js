@@ -93,7 +93,7 @@ module.exports = async function sommelier(req, res) {
     return res.status(400).json({ error: 'Scrivi una domanda di massimo 1200 caratteri.' });
   }
 
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.GROQ_API_KEY;
   if (!key) return respondWithoutAI(res, body.messages);
   const ip = req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
   if (rateLimited(ip, Date.now())) {
@@ -102,21 +102,21 @@ module.exports = async function sommelier(req, res) {
   }
 
   try {
-    const response = await fetch('https://api.openai.com/v1/responses', {
+    const response = await fetch('https://api.groq.com/openai/v1/responses', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: process.env.OPENAI_SOMMELIER_MODEL || 'gpt-4.1-mini',
+        model: process.env.GROQ_SOMMELIER_MODEL || 'openai/gpt-oss-20b',
         instructions,
         input: body.messages.map(({ role, content }) => ({ role, content: content.trim() })),
         max_output_tokens: 850,
-        store: false,
+        reasoning: { effort: 'low' },
         text: { format }
       }),
       signal: AbortSignal.timeout(17_000)
     });
     if (!response.ok) {
-      console.warn('[sommelier] OpenAI HTTP', response.status);
+      console.warn('[sommelier] Groq HTTP', response.status);
       return respondWithoutAI(res, body.messages);
     }
     const data = await response.json();
