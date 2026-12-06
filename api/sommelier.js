@@ -115,7 +115,10 @@ module.exports = async function sommelier(req, res) {
       }),
       signal: AbortSignal.timeout(17_000)
     });
-    if (!response.ok) throw new Error('OpenAI HTTP ' + response.status);
+    if (!response.ok) {
+      console.warn('[sommelier] OpenAI HTTP', response.status);
+      return respondWithoutAI(res, body.messages);
+    }
     const data = await response.json();
     const parts = (data.output || []).filter(item => item.type === 'message').flatMap(item => item.content || []);
     if (data.status === 'incomplete') return respondWithoutAI(res, body.messages);
