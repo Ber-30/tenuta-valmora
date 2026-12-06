@@ -1,8 +1,8 @@
-const { guides, catalog, instructions } = require('../lib/sommelier-knowledge.js');
+const { guides, catalog, instructions, scopeReply } = require('../lib/sommelier-knowledge.js');
 const wineFallback = require('../lib/sommelier-wine-fallback.js');
 
 const productIds = new Set(catalog.map(product => product.id));
-const linkIds = new Set(['visita', 'spedizioni', 'resi', 'shop', 'storia', 'contatti']);
+const linkIds = new Set(['shop']);
 const rateWindow = 60_000;
 const rateEntries = new Map();
 const byteLimit = 48_000;
@@ -38,8 +38,9 @@ const format = {
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['answer', 'productIds', 'links'],
+    required: ['inScope', 'answer', 'productIds', 'links'],
     properties: {
+      inScope: { type: 'boolean' },
       answer: { type: 'string' },
       productIds: { type: 'array', items: { type: 'string', enum: [...productIds] } },
       links: { type: 'array', items: { type: 'string', enum: [...linkIds] } }
@@ -83,6 +84,8 @@ module.exports = async function sommelier(req, res) {
     return res.status(400).json({ error: 'Richiesta non valida.' });
   }
   if (body?.topic !== undefined) {
+    // I widget già aperti possono ancora inviare le vecchie domande rapide.
+    if (['orari', 'spedizioni', 'resi', 'storia', 'contatti'].includes(body.topic)) return res.status(200).json(scopeReply);
     if (typeof body.topic !== 'string' || !Object.hasOwn(guides, body.topic)) {
       return res.status(400).json({ error: 'Domanda rapida non riconosciuta.' });
     }
@@ -123,13 +126,10 @@ module.exports = async function sommelier(req, res) {
     const parts = (data.output || []).filter(item => item.type === 'message').flatMap(item => item.content || []);
     if (data.status === 'incomplete') return respondWithoutAI(res, body.messages);
     if (parts.some(part => part.type === 'refusal')) {
-      return res.status(200).json({
-        answer: 'Non riesco a rispondere a questa domanda. Puoi chiedermi di vini, abbinamenti, visite o condizioni dello shop.',
-        productIds: [],
-        links: ['contatti']
-      });
+      return res.status(200).json(scopeReply);
     }
     const result = JSON.parse(parts.filter(part => part.type === 'output_text').map(part => part.text).join(''));
+    if (result.inScope !== true) return res.status(200).json(scopeReply);
     if (typeof result.answer !== 'string' || !result.answer.trim()) throw new Error('Empty answer');
     return res.status(200).json({
       answer: result.answer.trim().slice(0, answerLimit),
