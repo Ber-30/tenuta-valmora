@@ -3,12 +3,7 @@
   if (!root) return;
 
   const links = {
-    visita: ['Prenota una visita', 'contatti.html#scrivici'],
-    spedizioni: ['Condizioni di spedizione', 'informazioni.html#spedizioni'],
-    resi: ['Diritto di recesso', 'informazioni.html#recesso'],
-    shop: ['Esplora i vini', 'shop.html'],
-    storia: ['La nostra storia', 'chi-siamo.html'],
-    contatti: ['Contatta la tenuta', 'contatti.html#recapiti']
+    shop: ['Esplora i vini', 'shop.html']
   };
   const sendIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';
 
@@ -28,17 +23,14 @@
         <button type="button" class="chatbot-header-close" id="chatbot-close-btn" aria-label="Chiudi la chat">×</button>
       </header>
       <div class="chatbot-messages" id="chatbot-messages" role="log" aria-label="Conversazione" aria-live="polite" aria-relevant="additions">
-        <div class="chat-bubble bot"><p>Ciao! Chiedimi di vini, vitigni e abbinamenti, oppure di visite, ordini e spedizioni di Tenuta Valmora.</p></div>
+        <div class="chat-bubble bot"><p>Ciao! Che vino cerchi? Posso consigliarti una bottiglia per il tuo piatto o aiutarti con vitigni, degustazione e conservazione.</p></div>
       </div>
       <p class="chatbot-progress" role="status" hidden>Sto preparando la risposta…</p>
       <div class="chatbot-bottom">
         <div class="chatbot-chips" role="group" aria-label="Domande rapide">
-          <button type="button" class="chip-btn" data-topic="orari">Orari e visite</button>
-          <button type="button" class="chip-btn" data-topic="spedizioni">Spedizioni</button>
-          <button type="button" class="chip-btn" data-topic="resi">Resi</button>
-          <button type="button" class="chip-btn" data-topic="vino">Consigli sui vini</button>
-          <button type="button" class="chip-btn" data-topic="storia">La nostra storia</button>
-          <button type="button" class="chip-btn" data-topic="contatti">Contatti</button>
+          <button type="button" class="chip-btn" data-topic="vino">Abbina un vino</button>
+          <button type="button" class="chip-btn" data-topic="degustazione">Come degustarlo</button>
+          <button type="button" class="chip-btn" data-topic="conservazione">Come conservarlo</button>
         </div>
         <form class="chatbot-input-area" id="chatbot-form">
           <textarea id="chatbot-input" class="chatbot-input" aria-label="Scrivi una domanda" placeholder="Scrivi una domanda…" rows="1" maxlength="1200"></textarea>
@@ -184,7 +176,6 @@
       history = [...messages, { role: 'assistant', content: result.answer }].slice(-10);
     } catch {
       const bubble = appendMessage(errorMessage, 'bot chat-error');
-      appendLinks(bubble, ['contatti']);
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.className = 'chatbot-retry';
